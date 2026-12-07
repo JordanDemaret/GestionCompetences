@@ -112,8 +112,14 @@ namespace GestionCompetences.Infrastructure.Migrations
                     b.Property<Guid?>("CertificatId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("DateArchivage")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("DateDeDebut")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("MotifArchivage")
+                        .HasColumnType("NVARCHAR(250)");
 
                     b.Property<Guid>("NiveauId")
                         .HasColumnType("uniqueidentifier");
@@ -136,6 +142,11 @@ namespace GestionCompetences.Infrastructure.Migrations
 
                     b.Property<int>("Visibilite")
                         .HasColumnType("int");
+
+                    b.Property<bool>("isArchived")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.HasKey("Id");
 

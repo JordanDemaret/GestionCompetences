@@ -39,6 +39,17 @@ namespace GestionCompetences.Infrastructure.Configurations
                    .WithMany(ca => ca.CompetenceListe)
                    .HasForeignKey(cu => cu.NiveauId)
                    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(c => c.isArchived)
+                    .HasDefaultValue(false);
+
+            builder.Property(c => c.MotifArchivage)
+                    .HasColumnType("NVARCHAR(250)")
+                    .HasDefaultValue(null);
+
+            builder.Property(c => c.DateArchivage)
+                    .HasDefaultValue(null);
+
         }
     }
 }

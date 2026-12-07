@@ -39,7 +39,7 @@ namespace GestionCompetences.Infrastructure.Services
                                                                         .Include(c => c.Categorie)
                                                                         .Include(c => c.Niveau)
                                                                         .Include(c => c.CertificatObtenu)
-                                                                        .Where(c => c.UtilisateurId == query.IdUtilisateur)
+                                                                        .Where(c => c.UtilisateurId == query.IdUtilisateur && c.isArchived == false)
                                                                         .Select(CompetenceDto.From)
                                                                         .OrderBy(p => p.Position).ToList();
                 return Result<IEnumerable<CompetenceDto>>.Success(competenceUtilisateurs);
@@ -73,7 +73,6 @@ namespace GestionCompetences.Infrastructure.Services
                     UtilisateurId = command.UtilisateurId,
                     NiveauId = command.NiveauId,
                     CertificatId = command.CertificatId
-                    
                 };
 
                 _dBContext.Competences.Add(competence);
@@ -91,7 +90,6 @@ namespace GestionCompetences.Infrastructure.Services
             {
                 return Result<CompetenceDto>.Failure(CompetenceErrors.CompetenceException);
             }
-            
         }
 
         /// <summary>
@@ -146,7 +144,8 @@ namespace GestionCompetences.Infrastructure.Services
 
                 List<CompetenceUtilisateur> competences = _dBContext.Competences
                                                                     .Where(c => c.UtilisateurId == command.UserId 
-                                                                                && c.Position > positionSupp)
+                                                                                && c.Position > positionSupp
+                                                                                && c.isArchived == false)
                                                                     .ToList();
 
                 foreach (CompetenceUtilisateur comp in competences)
@@ -172,7 +171,7 @@ namespace GestionCompetences.Infrastructure.Services
         {
             try
             {
-                List<CompetenceUtilisateur> competences = _dBContext.Competences.Where(c => c.UtilisateurId == command.IdUtilisateur).ToList();
+                List<CompetenceUtilisateur> competences = _dBContext.Competences.Where(c => c.UtilisateurId == command.IdUtilisateur && c.isArchived == false).ToList();
                 int possition = 1;
                 foreach(Guid item in command.IdCompetences)
                 {

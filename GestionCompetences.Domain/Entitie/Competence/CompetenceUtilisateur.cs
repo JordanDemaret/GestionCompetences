@@ -29,5 +29,11 @@ namespace GestionCompetences.Entitie.Competence
 
         public ICollection<HistoriqueProgression> Historiques { get; set; } = new List<HistoriqueProgression>();
 
+        public Boolean isArchived { get; set; }
+
+        public string? MotifArchivage { get; set; } = string.Empty;
+
+        public DateTime? DateArchivage { get; set; }
+
     }
 }
