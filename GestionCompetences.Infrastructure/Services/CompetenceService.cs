@@ -194,6 +194,60 @@ namespace GestionCompetences.Infrastructure.Services
             {
                 return Result.Failure(CompetenceErrors.CompetenceException);
             }
+        }   
+        
+        
+        public Result<IEnumerable<CompetenceDto>> Handle(GetCompetenceEnArchivre query)
+        {
+            try
+            {
+                IEnumerable<CompetenceDto> competenceUtilisateurs = _dBContext.Competences
+                                                                        .Include(c => c.Categorie)
+                                                                        .Include(c => c.Niveau)
+                                                                        .Include(c => c.CertificatObtenu)
+                                                                        .Where(c => c.UtilisateurId == query.utilisateurId && c.isArchived == true)
+                                                                        .Select(CompetenceDto.From).ToList();
+                return Result<IEnumerable<CompetenceDto>>.Success(competenceUtilisateurs);
+            }
+            catch
+            {
+                return Result<IEnumerable<CompetenceDto>>.Failure(CompetenceErrors.CompetenceException);
+            }
         }
+
+        public Result Handle(MettreEnArchivre command)
+        {
+            try
+            {
+                CompetenceUtilisateur? competence = _dBContext.Competences.SingleOrDefault(c => c.Id == command.id && c.UtilisateurId == command.utilisateurId && c.isArchived == false);
+
+                if (competence is null)
+                    return Result.Failure(CompetenceErrors.CompetenceNonTrouver);
+
+                competence.isArchived = true;
+                competence.MotifArchivage = command.motif;
+                competence.DateArchivage = DateTime.Now;
+
+                List<CompetenceUtilisateur> competences = _dBContext.Competences
+                                                                    .Where(c => c.UtilisateurId == command.utilisateurId
+                                                                        && c.Position > competence.Position
+                                                                        && c.isArchived == false).ToList();
+
+                foreach (CompetenceUtilisateur comp in competences)
+                {
+                    comp.Position--;
+                }
+
+                _dBContext.SaveChanges();
+                    
+                return Result.Success();
+            }
+            catch(Exception e)
+            {
+                return Result.Failure(CompetenceErrors.CompetenceException);
+            }
+        }
+
+     
     }
 }

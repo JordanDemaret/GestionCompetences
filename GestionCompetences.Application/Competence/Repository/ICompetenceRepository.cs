@@ -13,7 +13,9 @@ namespace GestionCompetences.Application.Competence.Repository
         ICommandeHandler<AddCompetence,CompetenceDto>,
         ICommandeHandler<ModifierCompetence>,
         ICommandeHandler<DeleteCompetence>,
-        ICommandeHandler<MiseAJourPossition>
+        ICommandeHandler<MiseAJourPossition>,
+        ICommandeHandler<MettreEnArchivre>,
+        IQueryHandler<GetCompetenceEnArchivre, IEnumerable<CompetenceDto>>
     { 
     }
 

@@ -143,5 +143,29 @@ namespace GestionCompetences.API.Controllers
 
             return Ok();
         }
+
+        [HttpGet("archivres")]
+        public IActionResult GetCompetencesEnArchivre()
+        {
+            Guid? userId = User.GetUserId();
+            if (userId is null)
+                return BadRequest("Identifiant utilisateur invalide.");
+            Result<IEnumerable<CompetenceDto>> result = _competenceRepository.Handle(new GetCompetenceEnArchivre(userId.Value));
+            if (result.IsFailure)
+                return BadRequest(result.Error);
+            return Ok(result.Data);
+        }
+
+        [HttpPut("archivres")]
+        public IActionResult MettreEnArchivre(MettreEnArchivreDto dto)
+        {
+            Guid? userId = User.GetUserId();
+            if (userId is null)
+                return BadRequest("Identifiant utilisateur invalide.");
+            Result result = _competenceRepository.Handle(new MettreEnArchivre(dto.Id, userId.Value, dto.Motif));
+            if (result.IsFailure)
+                return BadRequest(result.Error);
+            return Ok();
+        }
     }
 }
