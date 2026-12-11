@@ -144,25 +144,37 @@ namespace GestionCompetences.API.Controllers
             return Ok();
         }
 
-        [HttpGet("archivres")]
-        public IActionResult GetCompetencesEnArchivre()
+        [HttpGet("archives")]
+        public IActionResult GetCompetencesEnArchive()
         {
             Guid? userId = User.GetUserId();
             if (userId is null)
                 return BadRequest("Identifiant utilisateur invalide.");
-            Result<IEnumerable<CompetenceDto>> result = _competenceRepository.Handle(new GetCompetenceEnArchivre(userId.Value));
+            Result<IEnumerable<CompetenceArchiveDto>> result = _competenceRepository.Handle(new GetCompetenceEnArchive(userId.Value));
             if (result.IsFailure)
                 return BadRequest(result.Error);
             return Ok(result.Data);
         }
 
-        [HttpPut("archivres")]
-        public IActionResult MettreEnArchivre(MettreEnArchivreDto dto)
+        [HttpPut("archives")]
+        public IActionResult MettreEnArchive(MettreEnArchivreDto dto)
         {
             Guid? userId = User.GetUserId();
             if (userId is null)
                 return BadRequest("Identifiant utilisateur invalide.");
-            Result result = _competenceRepository.Handle(new MettreEnArchivre(dto.Id, userId.Value, dto.Motif));
+            Result result = _competenceRepository.Handle(new MettreEnArchive(dto.Id, userId.Value, dto.Motif));
+            if (result.IsFailure)
+                return BadRequest(result.Error);
+            return Ok();
+        }
+
+        [HttpPut("restaurer/{id:Guid}")]
+        public IActionResult RestaurerCompetence(Guid id)
+        {
+            Guid? userId = User.GetUserId();
+            if (userId is null)
+                return BadRequest("Identifiant utilisateur invalide.");
+            Result result = _competenceRepository.Handle(new RestaurerCompetence(id, userId.Value));
             if (result.IsFailure)
                 return BadRequest(result.Error);
             return Ok();

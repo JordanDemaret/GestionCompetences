@@ -5,7 +5,7 @@ using System.Text;
 
 namespace GestionCompetences.Application.Competence.Commande
 {
-    public record MettreEnArchivre(Guid id, Guid utilisateurId , string motif) : ICommandDefinition
+    public record MettreEnArchive(Guid id, Guid utilisateurId , string motif) : ICommandDefinition
     {
 
     }

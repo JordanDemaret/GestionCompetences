@@ -4,6 +4,7 @@ using GestionCompetences.Application.Competence.Commande;
 using GestionCompetences.Application.Competence.Errors;
 using GestionCompetences.Application.Competence.Query;
 using GestionCompetences.Application.Competence.Repository;
+using GestionCompetences.Application.Dto;
 using GestionCompetences.Entitie.Competence;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,7 +60,7 @@ namespace GestionCompetences.Infrastructure.Services
         {
             try
             {
-                int nexPossition = _dBContext.Competences.Where(c => c.UtilisateurId == command.UtilisateurId).Count() + 1;
+                int nexPossition = _dBContext.Competences.Where(c => c.UtilisateurId == command.UtilisateurId && c.isArchived == false).Count() + 1;
 
                 CompetenceUtilisateur competence = new CompetenceUtilisateur()
                 {
@@ -197,25 +198,25 @@ namespace GestionCompetences.Infrastructure.Services
         }   
         
         
-        public Result<IEnumerable<CompetenceDto>> Handle(GetCompetenceEnArchivre query)
+        public Result<IEnumerable<CompetenceArchiveDto>> Handle(GetCompetenceEnArchive query)
         {
             try
             {
-                IEnumerable<CompetenceDto> competenceUtilisateurs = _dBContext.Competences
+                IEnumerable<CompetenceArchiveDto> competenceUtilisateurs = _dBContext.Competences
                                                                         .Include(c => c.Categorie)
                                                                         .Include(c => c.Niveau)
                                                                         .Include(c => c.CertificatObtenu)
                                                                         .Where(c => c.UtilisateurId == query.utilisateurId && c.isArchived == true)
-                                                                        .Select(CompetenceDto.From).ToList();
-                return Result<IEnumerable<CompetenceDto>>.Success(competenceUtilisateurs);
+                                                                        .Select(CompetenceArchiveDto.From).ToList();
+                return Result<IEnumerable<CompetenceArchiveDto>>.Success(competenceUtilisateurs);
             }
             catch
             {
-                return Result<IEnumerable<CompetenceDto>>.Failure(CompetenceErrors.CompetenceException);
+                return Result<IEnumerable<CompetenceArchiveDto>>.Failure(CompetenceErrors.CompetenceException);
             }
         }
 
-        public Result Handle(MettreEnArchivre command)
+        public Result Handle(MettreEnArchive command)
         {
             try
             {
@@ -248,6 +249,33 @@ namespace GestionCompetences.Infrastructure.Services
             }
         }
 
-     
+        public Result Handle(RestaurerCompetence command)
+
+        {
+            try
+            { 
+                CompetenceUtilisateur? competence = _dBContext.Competences.SingleOrDefault(c => c.Id == command.id && c.UtilisateurId == command.utilisateur);
+
+                if (competence is null)
+                    return Result.Failure(CompetenceErrors.CompetenceNonTrouver);
+
+                int nextPosition = _dBContext.Competences.Where(c => c.UtilisateurId == command.utilisateur && c.isArchived == false).Count() + 1;
+
+
+                competence.isArchived = false;
+                competence.MotifArchivage = "";
+                competence.DateArchivage = null;
+                competence.Position = nextPosition;
+                _dBContext.SaveChanges();
+
+                return Result.Success();
+
+            }
+            catch
+            {
+                return Result.Failure(CompetenceErrors.CompetenceException);
+            }
+
+        }
     }
 }

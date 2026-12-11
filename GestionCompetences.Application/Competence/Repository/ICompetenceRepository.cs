@@ -2,6 +2,7 @@ using GestionCompetences.API.Dto;
 using GestionCompetences.Application.Common.CommandQuerySeparation;
 using GestionCompetences.Application.Competence.Commande;
 using GestionCompetences.Application.Competence.Query;
+using GestionCompetences.Application.Dto;
 
 namespace GestionCompetences.Application.Competence.Repository
 {
@@ -14,8 +15,9 @@ namespace GestionCompetences.Application.Competence.Repository
         ICommandeHandler<ModifierCompetence>,
         ICommandeHandler<DeleteCompetence>,
         ICommandeHandler<MiseAJourPossition>,
-        ICommandeHandler<MettreEnArchivre>,
-        IQueryHandler<GetCompetenceEnArchivre, IEnumerable<CompetenceDto>>
+        ICommandeHandler<MettreEnArchive>,
+        IQueryHandler<GetCompetenceEnArchive, IEnumerable<CompetenceArchiveDto>>,
+        ICommandeHandler<RestaurerCompetence>
     { 
     }
 
